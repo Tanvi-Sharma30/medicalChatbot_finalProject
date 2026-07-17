@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Smart Research Assistant</title>
+
+  <!-- Bootstrap + jQuery -->
+  <link href="//maxcdn.bootstrapcdn.com/bootstrap/4.1.1/css/bootstrap.min.css" rel="stylesheet">
+  <script src="//cdnjs.cloudflare.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
+  <script src="//maxcdn.bootstrapcdn.com/bootstrap/4.1.1/js/bootstrap.min.js"></script>
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet"
+        href="https://use.fontawesome.com/releases/v5.5.0/css/all.css"
+        crossorigin="anonymous">
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='style.css')}}"/>
+</head>
+
+<body>
+  <div class="container-fluid h-100">
+    <div class="row justify-content-center h-100">
+      <div class="col-md-10 col-xl-8 chat">
+        <div class="card">
+
+          <!-- Header -->
+          <div class="card-header msg_head">
+            <div class="d-flex bd-highlight justify-content-between align-items-center">
+              <div class="d-flex bd-highlight">
+                <div class="img_cont">
+                  <img src="https://cdn-icons-png.flaticon.com/512/387/387569.png"
+                       class="rounded-circle user_img">
+                  <span class="online_icon"></span>
+                </div>
+                <div class="user_info">
+                  <span>Smart Research Assistant</span>
+                  <p>Persona: {{ persona }} · Vector store: {{ backend }}</p>
+                </div>
+              </div>
+              <div>
+                <button type="button" id="uploadToggleBtn" class="btn btn-sm btn-outline-light">
+                  <i class="fas fa-file-upload"></i> Add document
+                </button>
+              </div>
+            </div>
+
+            <!-- Upload panel (hidden until toggled) -->
+            <div id="uploadPanel" class="upload_panel" style="display:none;">
+              <form id="uploadForm">
+                <input type="file" id="fileInput" name="file" accept=".pdf,.txt,.md" required />
+                <button type="submit" class="btn btn-sm btn-primary mt-2">Ingest into knowledge base</button>
+                <span id="uploadStatus" class="ml-2"></span>
+              </form>
+            </div>
+          </div>
+
+          <!-- Chat body -->
+          <div id="messageFormeight" class="card-body msg_card_body"></div>
+
+          <!-- Chat input -->
+          <div class="card-footer">
+            <form id="messageArea" class="input-group">
+              <input type="text" id="text" name="msg" placeholder="Ask a question about your documents..."
+                     autocomplete="off" class="form-control type_msg" required/>
+
+              <!-- Voice input -->
+              <div class="input-group-append">
+                <button type="button" id="voiceBtn" class="input-group-text voice_btn" onclick="startVoiceInput()">
+                  <i class="fas fa-microphone"></i>
+                </button>
+              </div>
+
+              <!-- Send button -->
+              <div class="input-group-append">
+                <button type="submit" id="send" class="input-group-text send_btn">
+                  <i class="fas fa-paper-plane"></i>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ✅ Script Section -->
+  <script>
+    // Escape any HTML-special characters so raw user text can never be
+    // interpreted as markup/scripts when injected into the page.
+    function escapeHtml(str) {
+      const div = document.createElement("div");
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    function scoreBadgeClass(score) {
+      if (score === null || score === undefined) return "badge-secondary";
+      if (score >= 0.7) return "badge-success";
+      if (score >= 0.4) return "badge-warning";
+      return "badge-danger";
+    }
+
+    function renderEvalScores(evalScores) {
+      if (!evalScores || Object.keys(evalScores).length === 0 || evalScores.faithfulness === null) return "";
+      const fmt = (v) => (v === null || v === undefined) ? "n/a" : v.toFixed(2);
+      return `
+        <div class="eval_scores mt-2">
+          <span class="badge ${scoreBadgeClass(evalScores.faithfulness)}">Faithfulness ${fmt(evalScores.faithfulness)}</span>
+          <span class="badge ${scoreBadgeClass(evalScores.answer_relevancy)}">Relevancy ${fmt(evalScores.answer_relevancy)}</span>
+          <span class="badge ${scoreBadgeClass(evalScores.context_precision)}">Context Precision ${fmt(evalScores.context_precision)}</span>
+          <span class="badge badge-dark" title="Scoring method">${evalScores.method || ""}</span>
+        </div>`;
+    }
+
+    function renderSources(sources) {
+      if (!sources || sources.length === 0) return "";
+      const items = sources.map((s) => {
+        const page = s.page ? ` · p.${s.page}` : "";
+        return `<li><b>${escapeHtml(s.source)}${page}</b><br><span class="src_snippet">${escapeHtml(s.snippet)}</span></li>`;
+      }).join("");
+      return `
+        <details class="sources_box mt-2">
+          <summary>📚 Sources (${sources.length})</summary>
+          <ul>${items}</ul>
+        </details>`;
+    }
+
+    // Append messages to chat
+    function appendMessage(sender, msgHtml, sources, evalScores) {
+      const msgContainer = document.createElement("div");
+      msgContainer.classList.add("d-flex", "justify-content-" + (sender === "user" ? "end" : "start"), "mb-4");
+
+      // User text is plain input and must be escaped before going into innerHTML.
+      // Bot text is server-generated HTML (bold/highlight tags) and is trusted.
+      msgHtml = sender === "user" ? escapeHtml(msgHtml) : msgHtml;
+      msgHtml = msgHtml.replace(/\n/g, "<br>");
+
+      const extras = sender === "bot" ? renderSources(sources) + renderEvalScores(evalScores) : "";
+
+      msgContainer.innerHTML = sender === "user"
+        ? `<div class="msg_cotainer_send">${msgHtml}</div>`
+        : `<div class="msg_cotainer">${msgHtml}${extras}</div>`;
+
+      $("#messageFormeight").append(msgContainer);
+      $("#messageFormeight").scrollTop($("#messageFormeight")[0].scrollHeight);
+    }
+
+    // Handle sending message
+    $("#messageArea").on("submit", function(e) {
+      e.preventDefault();
+      const userInput = $("#text").val().trim();
+      if (!userInput) return;
+
+      appendMessage("user", userInput);
+      $("#text").val("");
+
+      $.ajax({
+        data: { msg: userInput },
+        type: "POST",
+        url: "/get",
+      }).done(function(data) {
+        appendMessage("bot", data.response, data.sources, data.eval_scores);
+
+        // 🎧 Speak summarized response
+        if (data.speech_summary) {
+          speakText(data.speech_summary);
+        }
+      }).fail(function() {
+        appendMessage("bot", "⚠️ Error: Unable to connect to the server.");
+      });
+    });
+
+    // Toggle upload panel
+    $("#uploadToggleBtn").on("click", function() {
+      $("#uploadPanel").slideToggle(150);
+    });
+
+    // Handle document upload
+    $("#uploadForm").on("submit", function(e) {
+      e.preventDefault();
+      const fileField = document.getElementById("fileInput");
+      if (!fileField.files.length) return;
+
+      const formData = new FormData();
+      formData.append("file", fileField.files[0]);
+
+      $("#uploadStatus").text("Uploading & ingesting...");
+
+      $.ajax({
+        url: "/upload",
+        type: "POST",
+        data: formData,
+        contentType: false,
+        processData: false,
+      }).done(function(data) {
+        $("#uploadStatus").text(`✅ ${data.message}`);
+        fileField.value = "";
+      }).fail(function(xhr) {
+        const msg = xhr.responseJSON && xhr.responseJSON.error ? xhr.responseJSON.error : "Upload failed.";
+        $("#uploadStatus").text(`⚠️ ${msg}`);
+      });
+    });
+
+    // 🔊 Text-to-Speech Function
+    function speakText(text) {
+      const synth = window.speechSynthesis;
+      if (!synth) return;
+      const utterThis = new SpeechSynthesisUtterance(text);
+      utterThis.rate = 1.0;
+      utterThis.pitch = 1.0;
+      utterThis.lang = "en-US";
+      synth.speak(utterThis);
+    }
+  </script>
+
+  <!-- ✅ Include your external voice.js -->
+  <script src="{{ url_for('static', filename='js/voice.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,326 @@
+/* ===== Base Styles ===== */
+body, html {
+  height: 100%;
+  margin: 0;
+  background: linear-gradient(to right, rgb(38, 51, 61), rgb(50, 55, 65), rgb(33, 33, 78));
+  font-family: "Poppins", sans-serif;
+}
+
+/* ===== Chat Layout ===== */
+.chat {
+  margin: auto;
+  max-width: 900px;
+}
+
+.card {
+  height: 780px;
+  border-radius: 20px !important;
+  background-color: rgba(0, 0, 0, 0.4) !important;
+  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
+}
+
+.msg_card_body {
+  overflow-y: auto;
+  padding: 15px;
+}
+
+/* ===== Header ===== */
+.card-header {
+  border-radius: 15px 15px 0 0 !important;
+  border-bottom: none !important;
+  background-color: rgba(0, 0, 0, 0.3);
+}
+
+.user_info span {
+  font-size: 22px;
+  color: #fff;
+  font-weight: bold;
+}
+
+.user_info p {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+/* ===== Profile Image (Smaller logo) ===== */
+.img_cont {
+  position: relative;
+  height: 55px;  /* ↓ smaller size */
+  width: 55px;
+}
+
+.user_img {
+  height: 55px;  /* ↓ smaller size */
+  width: 55px;
+  border: 1.5px solid #f5f6fa;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+/* ===== Green Online Indicator beside logo ===== */
+.online_icon {
+  position: absolute;
+  height: 12px;
+  width: 12px;
+  background-color: #58cc71; /* green */
+  border-radius: 50%;
+  bottom: 3px;
+  right: 4px;
+  border: 2px solid #2f3640; /* adds contrast */
+  animation: pulse 1.5s infinite;
+}
+
+/* Green dot pulsing effect */
+@keyframes pulse {
+  0% { transform: scale(1); opacity: 0.8; }
+  50% { transform: scale(1.3); opacity: 1; }
+  100% { transform: scale(1); opacity: 0.8; }
+}
+
+
+/* ===== Message Bubbles ===== */
+.msg_cotainer {
+  margin: 10px 0;
+  border-radius: 25px;
+  background-color: rgba(120, 180, 255, 0.9);
+  padding: 15px;
+  color: #000;
+  line-height: 1.6;
+  font-size: 15px;
+  max-width: 80%;
+  word-wrap: break-word;
+}
+
+.msg_cotainer_send {
+  margin: 10px 0;
+  border-radius: 25px;
+  background-color: #58cc71;
+  padding: 15px;
+  color: #fff;
+  line-height: 1.6;
+  font-size: 15px;
+  max-width: 80%;
+  word-wrap: break-word;
+}
+
+/* Paragraph Formatting */
+.msg_cotainer p,
+.msg_cotainer_send p {
+  margin-bottom: 10px;
+}
+
+/* ===== Headings inside bot message ===== */
+.msg_cotainer strong,
+.msg_cotainer b {
+  display: block;
+  font-size: 17px;
+  font-weight: 700;
+  color: #ffcc00; /* bright yellow headings */
+  margin-top: 10px;
+  margin-bottom: 6px;
+}
+
+/* Highlighted important lines */
+.msg_cotainer mark {
+  background-color: #fff3cd;
+  font-weight: bold;
+  padding: 2px 4px;
+  border-radius: 4px;
+}
+
+/* ===== YouTube Links Styling ===== */
+.msg_cotainer ul {
+  margin: 10px 0 10px 20px;
+  padding-left: 0;
+}
+
+.msg_cotainer ul li {
+  list-style-type: "🎬 ";
+  margin-bottom: 5px;
+}
+
+.msg_cotainer a {
+  color: #ff6b6b;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.msg_cotainer a:hover {
+  text-decoration: underline;
+  color: #ff4040;
+}
+
+/* ===== Input Area ===== */
+.card-footer {
+  border-radius: 0 0 15px 15px !important;
+  border-top: none !important;
+  background-color: rgba(0, 0, 0, 0.3);
+  padding: 10px 15px;
+}
+
+.type_msg {
+  background-color: rgba(255, 255, 255, 0.1) !important;
+  border: none !important;
+  color: white !important;
+  height: 60px !important;
+  border-radius: 20px;
+  padding: 10px 15px;
+}
+
+.type_msg:focus {
+  outline: none !important;
+  box-shadow: 0 0 5px #58cc71 !important;
+}
+
+/* ===== Buttons ===== */
+.send_btn,
+#voiceBtn {
+  background-color: rgba(0, 0, 0, 0.3) !important;
+  border: none !important;
+  color: white !important;
+  cursor: pointer;
+  border-radius: 50%;
+  width: 45px;
+  height: 45px;
+  margin-left: 10px;
+  transition: all 0.3s ease;
+}
+
+/* ===== Voice Button Active Effect ===== */
+#voiceBtn.listening {
+  background-color: #58cc71 !important;
+  box-shadow: 0 0 10px #58cc71;
+  animation: pulseVoice 1.2s infinite;
+}
+
+@keyframes pulseVoice {
+  0% { transform: scale(1); box-shadow: 0 0 5px #58cc71; }
+  50% { transform: scale(1.1); box-shadow: 0 0 15px #7af08c; }
+  100% { transform: scale(1); box-shadow: 0 0 5px #58cc71; }
+}
+
+
+.send_btn:hover,
+#voiceBtn:hover {
+  background-color: #58cc71 !important;
+  transform: scale(1.1);
+}
+
+/* Voice Btn Animation */
+#voiceBtn i.fa-spinner {
+  color: #ffcc00;
+}
+
+/* ===== Scrollbar ===== */
+.msg_card_body::-webkit-scrollbar {
+  width: 8px;
+}
+.msg_card_body::-webkit-scrollbar-thumb {
+  background: #58cc71;
+  border-radius: 10px;
+}
+
+/* ===== Responsive Fix ===== */
+@media (max-width: 768px) {
+  .card {
+    height: 90vh;
+  }
+}
+
+/* ✅ Make online dot visible */
+.online_icon {
+  position: absolute;
+  background-color: #58cc71;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  bottom: 10px;
+  right: 10px;
+  border: 2px solid white;
+}
+
+/* ✅ Ensure headings are bold and yellow */
+.msg_cotainer b {
+  display: block;
+  font-weight: 700;
+  color: #ffcc00;
+  margin-top: 8px;
+  margin-bottom: 5px;
+  font-size: 16px;
+}
+
+/* ✅ Mic button alignment fix */
+.voice_btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 🎤 Mic Listening Animation */
+.voice_btn.listening {
+  background-color: #ff4d4d !important;
+  color: #fff;
+  animation: pulse 1s infinite;
+  box-shadow: 0 0 8px rgba(255, 0, 0, 0.8);
+}
+
+@keyframes pulse {
+  0% {
+    transform: scale(1);
+    box-shadow: 0 0 5px rgba(255, 0, 0, 0.5);
+  }
+  50% {
+    transform: scale(1.15);
+    box-shadow: 0 0 15px rgba(255, 0, 0, 1);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 5px rgba(255, 0, 0, 0.5);
+  }
+}
+
+
+/* ===== Sources & Evaluation (added for RAG assignment features) ===== */
+.upload_panel {
+  padding: 10px 15px;
+  background: rgba(0, 0, 0, 0.25);
+  border-radius: 0 0 10px 10px;
+  color: #fff;
+}
+
+.upload_panel input[type="file"] {
+  color: #fff;
+}
+
+.sources_box {
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 13px;
+}
+
+.sources_box summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: #ffcc00;
+}
+
+.sources_box ul {
+  margin: 8px 0 0 0;
+  padding-left: 18px;
+}
+
+.src_snippet {
+  color: #d0d0d0;
+  font-weight: 400;
+}
+
+.eval_scores {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.eval_scores .badge {
+  font-weight: 500;
+}
